@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin — No + Silencio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #FAFAFA; }
+        ::-webkit-scrollbar { display: none; }
+
+        /* Modal fullscreen */
+        #detail-modal {
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16,1,0.3,1);
+        }
+        #detail-modal.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+        #detail-modal.open {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .input-premium {
+            background-color: #F3F4F6;
+            border: 1.5px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .input-premium:focus {
+            background-color: #FFFFFF;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.1);
+            outline: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff',
+                            300: '#d8b4fe', 400: '#c084fc', 500: '#a855f7',
+                            600: '#9333ea', 700: '#7e22ce', 800: '#6b21a8', 900: '#581c87',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-gray-800 min-h-screen selection:bg-brand-200">
+
+    <!-- ═══════════════════════════════════════════════
+         PANTALLA LOGIN
+    ════════════════════════════════════════════════ -->
+    <div id="screen-login" class="min-h-screen flex flex-col items-center justify-center p-6">
+        <div class="w-full max-w-sm">
+            <!-- Logo -->
+            <div class="flex justify-center mb-8">
+                <img src="../assets/images/logo.png" alt="No + Silencio" class="h-16 w-auto object-contain drop-shadow-md">
+            </div>
+
+            <div class="bg-white rounded-[32px] p-8 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-gray-100">
+                <div class="w-16 h-16 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6 border border-brand-100">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-gray-900 text-center mb-1">Acceso Privado</h1>
+                <p class="text-xs text-gray-500 text-center mb-8 font-medium">Oficina de las Mujeres — Cerro Navia</p>
+
+                <div class="space-y-4">
+                    <input
+                        type="password"
+                        id="pinInput"
+                        placeholder="Ingresa el PIN"
+                        class="w-full p-4 text-center rounded-2xl text-xl tracking-[0.5em] font-bold input-premium"
+                        autocomplete="off"
+                        onkeydown="if(event.key==='Enter') loginAdmin()"
+                    >
+                    <button
+                        onclick="loginAdmin()"
+                        id="loginBtn"
+                        class="w-full bg-gray-900 text-white font-bold py-4 rounded-2xl hover:bg-black transition-all active:scale-95 shadow-lg"
+                    >
+                        Entrar al Panel
+                    </button>
+                </div>
+
+                <div id="loginError" class="hidden mt-4 text-center text-red-500 text-xs font-medium bg-red-50 py-3 rounded-xl">
+                    PIN incorrecto. Intenta de nuevo.
+                </div>
+            </div>
+
+            <p class="text-center text-xs text-gray-400 mt-6 font-medium">
+                <i class="fa-solid fa-lock mr-1"></i> Portal protegido — acceso restringido
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         MODAL DETALLE REPORTE (FULLSCREEN)
+    ════════════════════════════════════════════════ -->
+    <div id="detail-modal" class="hidden fixed inset-0 bg-white z-[200] overflow-y-auto">
+        <div class="max-w-2xl mx-auto px-5 py-6">
+            <!-- Header modal -->
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="closeDetailModal()" class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-600 transition-all active:scale-95">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">Detalle del Reporte</span>
+                <div class="w-10"></div>
+            </div>
+
+            <!-- Contenido dinámico -->
+            <div id="detail-content" class="space-y-5 pb-16"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         PANEL DE REPORTES
+    ════════════════════════════════════════════════ -->
+    <div id="screen-dashboard" class="hidden min-h-screen">
+
+        <!-- Header -->
+        <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-gray-100 shadow-sm">
+            <div class="max-w-3xl mx-auto px-5 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="../assets/images/logo.png" alt="No + Silencio" class="h-8 w-auto object-contain">
+                    <div>
+                        <h1 class="text-sm font-extrabold text-gray-900 leading-none">Panel de Reportes</h1>
+                        <p class="text-[10px] text-gray-400 font-medium">Oficina de las Mujeres</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="flex items-center gap-2 text-xs text-gray-500 hover:text-gray-800 font-bold bg-gray-100 px-4 py-2 rounded-xl transition-all hover:bg-gray-200 active:scale-95">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <main class="max-w-3xl mx-auto px-5 py-8">
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 gap-4 mb-8" id="stats-section">
+                <div class="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-100 text-center">
+                    <div class="text-3xl font-extrabold text-gray-900" id="stat-total">—</div>
+                    <div class="text-xs text-gray-500 font-bold mt-1 uppercase tracking-wide">Total</div>
+                </div>
+                <div class="bg-brand-600 p-5 rounded-[24px] shadow-lg shadow-brand-500/30 text-white text-center relative overflow-hidden">
+                    <div class="absolute -right-3 -top-3 opacity-10 text-5xl"><i class="fa-solid fa-bell"></i></div>
+                    <div class="text-3xl font-extrabold relative z-10" id="stat-new">—</div>
+                    <div class="text-xs text-brand-100 font-bold mt-1 uppercase tracking-wide relative z-10">Nuevas</div>
+                </div>
+                <div class="bg-white p-5 rounded-[24px] shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-100 text-center">
+                    <div class="text-3xl font-extrabold text-green-500" id="stat-read">—</div>
+                    <div class="text-xs text-gray-500 font-bold mt-1 uppercase tracking-wide">Revisadas</div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="font-extrabold text-gray-900 text-xl">Bandeja de Entrada</h2>
+                <div class="flex gap-2">
+                    <button onclick="filterReports('all')" id="filter-all" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-900 text-white transition-all">Todos</button>
+                    <button onclick="filterReports('new')" id="filter-new" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">Nuevos</button>
+                    <button onclick="filterReports('read')" id="filter-read" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">Revisados</button>
+                </div>
+            </div>
+
+            <!-- Lista de reportes -->
+            <div id="reports-list" class="space-y-4">
+                <div class="text-center py-16">
+                    <i class="fa-solid fa-spinner fa-spin text-brand-400 text-2xl"></i>
+                    <p class="text-gray-400 text-sm mt-3 font-medium">Cargando reportes...</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'https://1fowb5tlw8.execute-api.us-east-1.amazonaws.com/reportes';
+        let adminPin = '';
+        let allReports = [];
+        let currentFilter = 'all';
+
+        // ── LOGIN ────────────────────────────────────────────────────────
+        async function loginAdmin() {
+            const pin = document.getElementById('pinInput').value.trim();
+            const btn = document.getElementById('loginBtn');
+            const err = document.getElementById('loginError');
+
+            if (!pin) return;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Verificando...';
+            err.classList.add('hidden');
+
+            try {
+                const res = await fetch(`${API_URL}?pin=${encodeURIComponent(pin)}`);
+                const data = await res.json();
+
+                if (data.ok) {
+                    adminPin = pin;
+                    allReports = data.reportes.map(r => ({
+                        ...r,
+                        dateFormatted: new Date(r.fecha).toLocaleString('es-CL', {
+                            day: '2-digit', month: 'short', year: 'numeric',
+                            hour: '2-digit', minute: '2-digit'
+                        })
+                    }));
+                    showDashboard();
+                } else {
+                    err.classList.remove('hidden');
+                }
+            } catch (e) {
+                err.textContent = 'Error de conexión. Intenta de nuevo.';
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Entrar al Panel';
+            }
+        }
+
+        // ── DASHBOARD ────────────────────────────────────────────────────
+        function showDashboard() {
+            document.getElementById('screen-login').classList.add('hidden');
+            const dash = document.getElementById('screen-dashboard');
+            dash.classList.remove('hidden');
+            dash.classList.add('fade-in');
+            updateStats();
+            renderReports();
+        }
+
+        function logout() {
+            adminPin = '';
+            allReports = [];
+            document.getElementById('screen-dashboard').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+            document.getElementById('pinInput').value = '';
+        }
+
+        // ── STATS ────────────────────────────────────────────────────────
+        function updateStats() {
+            const total = allReports.length;
+            const newCount = allReports.filter(r => r.status === 'new').length;
+            const readCount = allReports.filter(r => r.status === 'read').length;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-new').textContent = newCount;
+            document.getElementById('stat-read').textContent = readCount;
+        }
+
+        // ── FILTROS ──────────────────────────────────────────────────────
+        function filterReports(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = 'filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all';
+            });
+            document.getElementById(`filter-${filter}`).className = 'filter-btn text-xs font-bold px-3 py-1.5 rounded-lg bg-gray-900 text-white transition-all';
+            renderReports();
+        }
+
+        // ── RENDER REPORTES ──────────────────────────────────────────────
+        function renderReports() {
+            const container = document.getElementById('reports-list');
+            const filtered = currentFilter === 'all'
+                ? allReports
+                : allReports.filter(r => r.status === currentFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-gray-400">
+                        <i class="fa-solid fa-inbox text-4xl mb-4 block opacity-30"></i>
+                        <p class="text-sm font-medium">No hay reportes en esta categoría.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(r => {
+                const isNew = r.status === 'new';
+                let apoyoColor = 'text-gray-700';
+                let familiarHtml = '';
+
+                if (r.apoyo_familiar?.includes('Solicita que el equipo')) {
+                    apoyoColor = 'text-amber-700 font-bold';
+                    const famCanal = (r.familiar_canal || '').toLowerCase().trim();
+                    const famCanalIcon = famCanal === 'whatsapp' ? 'fa-brands fa-whatsapp text-green-600' : 'fa-solid fa-phone text-brand-600';
+                    const famCanalLabel = famCanal === 'whatsapp' ? 'WhatsApp' : famCanal === 'llamada' ? 'Llamada' : '';
+                    familiarHtml = `
+                        <div class="mt-2 p-3 bg-amber-50 border border-amber-100 rounded-xl text-xs text-amber-900 space-y-1.5">
+                            <div class="font-bold mb-1">📋 Datos del Familiar:</div>
+                            <div><i class="fa-regular fa-user mr-1"></i>${r.familiar_nombre || 'Sin nombre'}</div>
+                            <div><i class="fa-solid fa-phone mr-1"></i>${r.familiar_telefono ? '+569' + r.familiar_telefono : 'Sin teléfono'}</div>
+                            ${famCanalLabel ? `<div class="flex items-center gap-1.5 font-bold mt-1 text-amber-800"><i class="${famCanalIcon}"></i> Contactar por: ${famCanalLabel}</div>` : ''}
+                        </div>`;
+                } else if (r.apoyo_familiar?.includes('No desea')) {
+                    apoyoColor = 'text-rose-600 font-bold';
+                }
+
+                return `
+                <div class="fade-in bg-white rounded-[28px] border ${isNew ? 'border-brand-200 shadow-[0_8px_30px_-8px_rgba(147,51,234,0.15)]' : 'border-gray-100'} overflow-hidden transition-all" id="card-${r.id}">
+                    ${isNew ? '<div class="h-1 w-full bg-gradient-to-r from-brand-500 to-brand-400"></div>' : ''}
+                    <div class="p-6">
+                        <!-- Header -->
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                ${isNew
+                                    ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-brand-100 text-brand-700 border border-brand-200">
+                                        <span class="w-1.5 h-1.5 bg-brand-500 rounded-full animate-pulse inline-block"></span>NUEVA
+                                       </span>`
+                                    : `<span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-gray-100 text-gray-500">REVISADA</span>`
+                                }
+                                <span class="text-xs text-gray-400 font-medium">
+                                    <i class="fa-regular fa-clock mr-1"></i>${r.dateFormatted}
+                                </span>
+                            </div>
+                            <span class="text-xs text-gray-400 font-mono">#${r.id.substring(0,8)}</span>
+                        </div>
+
+                        <!-- Tipo e Incidente -->
+                        <div class="mb-4">
+                            <h3 class="text-lg font-extrabold text-gray-900">${r.nombre_victima || 'Sin nombre'} <span class="text-base font-normal text-gray-400">·</span> <span class="text-base font-semibold text-brand-600">${r.tipo}</span></h3>
+                            <p class="text-sm text-gray-500 font-medium">${r.edad} años</p>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 mb-4">
+                            <p class="text-sm text-gray-700 font-medium italic leading-relaxed break-words overflow-wrap-anywhere">"${r.descripcion}"</p>
+                        </div>
+
+                        <!-- Apoyo Familiar -->
+                        <div class="bg-brand-50 p-3.5 rounded-xl border border-brand-100/60 mb-4">
+                            <p class="text-[11px] uppercase tracking-wider text-brand-700 font-bold mb-1">Decisión sobre familia:</p>
+                            <p class="text-xs ${apoyoColor}">${r.apoyo_familiar}</p>
+                            ${familiarHtml}
+                        </div>
+
+                        <!-- Canal preferido -->
+                        ${r.canal_preferido && r.canal_preferido !== 'No especificado' ? `
+                        <div class="flex items-center gap-2 mb-4 p-3 rounded-xl ${r.canal_preferido === 'whatsapp' ? 'bg-green-50 border border-green-100' : 'bg-brand-50 border border-brand-100'}">
+                            <i class="${r.canal_preferido === 'whatsapp' ? 'fa-brands fa-whatsapp text-green-600' : 'fa-solid fa-phone text-brand-600'} text-base"></i>
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider ${r.canal_preferido === 'whatsapp' ? 'text-green-600' : 'text-brand-600'} block">Prefiere ser contactada por</span>
+                                <span class="text-xs font-bold text-gray-800">${r.canal_preferido === 'whatsapp' ? 'WhatsApp' : 'Llamada'}: ${r.contacto_medio}</span>
+                            </div>
+                        </div>` : ''}
+
+                        <!-- Contacto + Acciones -->
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                            <div class="text-xs text-gray-500">
+                                <span class="font-bold text-gray-700 block mb-0.5">Contacto</span>
+                                ${r.contacto_nombre} <span class="text-gray-300 mx-1">|</span> ${r.contacto_medio}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openDetailModal('${r.id}')" class="flex items-center gap-1.5 bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 text-xs font-bold px-3 py-2 rounded-xl transition-all active:scale-95">
+                                    <i class="fa-solid fa-expand"></i> Abrir
+                                </button>
+                                ${isNew
+                                    ? `<button onclick="markAsRead('${r.id}')" class="flex items-center gap-2 bg-gray-900 text-white hover:bg-black text-xs font-bold px-4 py-2.5 rounded-xl transition-all active:scale-95 shadow-sm">
+                                        <i class="fa-solid fa-check"></i> Revisada
+                                       </button>`
+                                    : `<span class="flex items-center gap-1.5 text-xs text-green-600 font-bold">
+                                        <i class="fa-solid fa-check-double"></i> Gestionada
+                                       </span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ── MODAL DETALLE ────────────────────────────────────────────────
+        function openDetailModal(id) {
+            const r = allReports.find(rep => rep.id === id);
+            if (!r) return;
+
+            const isNew = r.status === 'new';
+            let apoyoColor = 'text-gray-700';
+            let familiarHtml = '';
+
+            if (r.apoyo_familiar?.includes('Solicita que el equipo')) {
+                apoyoColor = 'text-amber-700 font-bold';
+                const famCanalM = (r.familiar_canal || '').toLowerCase().trim();
+                const famIconM = famCanalM === 'whatsapp' ? 'fa-brands fa-whatsapp text-green-600' : 'fa-solid fa-phone text-brand-600';
+                const famLabelM = famCanalM === 'whatsapp' ? 'WhatsApp' : famCanalM === 'llamada' ? 'Llamada' : '';
+                familiarHtml = `
+                    <div class="p-4 bg-amber-50 border border-amber-100 rounded-2xl text-sm text-amber-900 space-y-2">
+                        <div class="font-bold">📋 Datos del Familiar</div>
+                        <div><i class="fa-regular fa-user mr-2"></i>${r.familiar_nombre || 'Sin nombre'}</div>
+                        <div><i class="fa-solid fa-phone mr-2"></i>${r.familiar_telefono ? '+569' + r.familiar_telefono : 'Sin teléfono'}</div>
+                        ${famLabelM ? `<div class="flex items-center gap-2 font-bold mt-1 text-amber-800"><i class="${famIconM}"></i> Contactar por: ${famLabelM}</div>` : ''}
+                    </div>`;
+            } else if (r.apoyo_familiar?.includes('No desea')) {
+                apoyoColor = 'text-rose-600 font-bold';
+            }
+
+            document.getElementById('detail-content').innerHTML = `
+                <!-- Badge + fecha -->
+                <div class="flex items-center justify-between">
+                    ${isNew
+                        ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase bg-brand-100 text-brand-700 border border-brand-200">
+                            <span class="w-1.5 h-1.5 bg-brand-500 rounded-full animate-pulse inline-block"></span>NUEVA
+                           </span>`
+                        : `<span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-gray-100 text-gray-500">REVISADA</span>`
+                    }
+                    <span class="text-xs text-gray-400 font-mono">#${r.id.substring(0,8)}</span>
+                </div>
+
+                <!-- Nombre + tipo + fecha -->
+                <div class="bg-brand-50 p-5 rounded-2xl border border-brand-100">
+                    <h2 class="text-2xl font-extrabold text-gray-900 mb-1">${r.nombre_victima || 'Sin nombre'}</h2>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="px-3 py-1 bg-brand-600 text-white text-xs font-bold rounded-full">${r.tipo}</span>
+                        <span class="text-sm text-gray-500">${r.edad} años</span>
+                        <span class="text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>${r.dateFormatted}</span>
+                    </div>
+                </div>
+
+                <!-- Descripción -->
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Relato</p>
+                    <div class="bg-gray-50 p-5 rounded-2xl border border-gray-100">
+                        <p class="text-base text-gray-700 leading-relaxed italic break-words overflow-wrap-anywhere">"${r.descripcion}"</p>
+                    </div>
+                </div>
+
+                <!-- Apoyo familiar -->
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Decisión sobre familia</p>
+                    <div class="bg-brand-50 p-4 rounded-2xl border border-brand-100">
+                        <p class="text-sm ${apoyoColor}">${r.apoyo_familiar}</p>
+                        ${familiarHtml}
+                    </div>
+                </div>
+
+                <!-- Contacto preferido víctima -->
+                <div>
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Cómo contactar a la víctima</p>
+                    ${r.canal_preferido && r.canal_preferido !== 'No especificado'
+                        ? `<div class="p-4 rounded-2xl border ${r.canal_preferido === 'whatsapp' ? 'bg-green-50 border-green-200' : 'bg-brand-50 border-brand-200'} space-y-2">
+                            <div class="flex items-center gap-3">
+                                <i class="${r.canal_preferido === 'whatsapp' ? 'fa-brands fa-whatsapp text-green-600 text-xl' : 'fa-solid fa-phone text-brand-600 text-lg'}"></i>
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider ${r.canal_preferido === 'whatsapp' ? 'text-green-700' : 'text-brand-700'} block">Prefiere ser contactada por ${r.canal_preferido === 'whatsapp' ? 'WhatsApp' : 'Llamada'}</span>
+                                    <span class="text-sm font-bold text-gray-900">${r.contacto_medio}</span>
+                                </div>
+                            </div>
+                            ${r.contacto_nombre ? `<div class="flex items-center gap-2 text-sm text-gray-600"><i class="fa-solid fa-user w-5 text-center text-gray-400"></i>${r.contacto_nombre}</div>` : ''}
+                           </div>`
+                        : `<div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-sm text-gray-500 text-center font-medium">
+                            <i class="fa-solid fa-user-secret block text-2xl mb-2 text-gray-300"></i>
+                            Sin datos de contacto
+                           </div>`
+                    }
+                </div>
+
+                <!-- Botón marcar revisada -->
+                ${isNew ? `
+                <button onclick="markAsRead('${r.id}'); closeDetailModal();" class="w-full bg-gray-900 text-white font-bold py-4 rounded-2xl hover:bg-black transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check"></i> Marcar como revisada
+                </button>` : `
+                <div class="text-center py-4 text-green-600 font-bold text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-double"></i> Caso gestionado
+                </div>`}
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => modal.classList.add('open'));
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // ── MARCAR COMO LEÍDO ────────────────────────────────────────────
+        async function markAsRead(id) {
+            const btn = document.querySelector(`#card-${id} button`);
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
+
+            try {
+                await fetch(`${API_URL}?pin=${encodeURIComponent(adminPin)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                const idx = allReports.findIndex(r => r.id === id);
+                if (idx > -1) allReports[idx].status = 'read';
+                updateStats();
+                renderReports();
+            } catch (e) {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> Marcar revisada'; }
+            }
+        }
+    </script>
+</body>
+</html>

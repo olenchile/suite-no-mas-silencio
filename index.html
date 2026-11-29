@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>No + Silencio - Cerro Navia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --safe-area-inset-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #FAFAFA;
+            overflow-x: hidden;
+        }
+        
+        /* Ocultar barra de scroll pero permitir scroll */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Animaciones de Vista */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px) scale(0.98);
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .view-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Radio Cards Avanzadas */
+        .radio-card-input:checked + .radio-card {
+            border-color: #9333ea;
+            background-color: #f3e8ff;
+            box-shadow: 0 10px 25px -5px rgba(147, 51, 234, 0.15), 0 8px 10px -6px rgba(147, 51, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        .radio-card-input:checked + .radio-card .icon-circle {
+            background-color: #9333ea;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .radio-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .icon-circle {
+            transition: all 0.3s ease;
+        }
+
+        /* Botón Flotante Central */
+        .fab-button {
+            box-shadow: 0 8px 25px rgba(147, 51, 234, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .fab-button:active {
+            transform: scale(0.9);
+        }
+
+        /* Inputs Premium */
+        .input-premium {
+            background-color: #F3F4F6;
+            border: 1.5px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .input-premium:focus {
+            background-color: #FFFFFF;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.1);
+        }
+
+        /* Custom Radio Buttons */
+        .custom-radio {
+            accent-color: #a855f7;
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .pb-safe {
+            padding-bottom: calc(var(--safe-area-inset-bottom) + 110px);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff',
+                            300: '#d8b4fe', 400: '#c084fc', 500: '#a855f7',
+                            600: '#9333ea', 700: '#7e22ce', 800: '#6b21a8', 900: '#581c87',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- HEADER FLOTANTE (GLASS) -->
+    <header class="glass fixed top-0 w-full z-50">
+        <div class="max-w-md mx-auto px-5 h-16 flex items-center justify-between">
+            <div class="flex items-center cursor-pointer" onclick="navigate('home')">
+                <img src="assets/images/logo.png" alt="NO+SILENCIO" class="h-9 w-auto object-contain drop-shadow-sm rounded">
+            </div>
+            
+            <!-- Botón de Salida Rápida -->
+            <button onclick="quickExit()" class="bg-white/80 border border-red-100 text-red-600 hover:bg-red-50 px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all shadow-[0_2px_10px_rgba(220,38,38,0.08)] active:scale-95">
+                <i class="fa-solid fa-person-running"></i>
+                <span>Salir</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 w-full max-w-md mx-auto relative pt-20 pb-safe px-5" id="app-container">
+        
+        <!-- ================= VISTA 1: INICIO ================= -->
+        <section id="view-home" class="view-section active">
+            <!-- Banner Logo -->
+            <div class="mt-2 mb-6 rounded-3xl overflow-hidden shadow-[0_10px_30px_-10px_rgba(236,72,153,0.3)] border border-pink-100/50">
+                <img src="assets/images/logo.png" alt="No + Silencio Banner" class="w-full h-auto object-cover transform hover:scale-[1.02] transition-transform duration-500">
+            </div>
+
+            <!-- Saludo -->
+            <div class="mb-8">
+                <span class="inline-block py-1 px-3 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-3 border border-brand-100">
+                    Cerro Navia te cuida
+                </span>
+                <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight leading-none mb-3">
+                    No estás <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">sola.</span>
+                </h1>
+                <p class="text-gray-500 text-base leading-relaxed font-medium">
+                    Estamos aquí para escucharte y apoyarte. Todo lo que nos cuentes es 100% confidencial y seguro.
+                </p>
+            </div>
+
+            <!-- Botón de Acción Principal (Gigante y Atractivo) -->
+            <button onclick="navigate('form')" class="w-full bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 text-white p-7 rounded-[32px] shadow-[0_15px_40px_-10px_rgba(126,34,206,0.6)] hover:shadow-[0_20px_50px_-10px_rgba(126,34,206,0.7)] transition-all active:scale-[0.97] text-left relative overflow-hidden group mb-6">
+                <!-- Círculos decorativos de fondo -->
+                <div class="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16 transition-transform group-hover:scale-125 duration-700"></div>
+                <div class="absolute bottom-0 left-0 w-32 h-32 bg-brand-400/20 rounded-full blur-2xl -ml-10 -mb-10"></div>
+                
+                <div class="relative z-10 flex flex-col gap-4">
+                    <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-2xl backdrop-blur-md border border-white/20">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold mb-1">Hacer una Denuncia</h2>
+                        <p class="text-brand-100 text-sm font-medium opacity-90">Canal seguro, confidencial y rápido.</p>
+                    </div>
+                </div>
+                
+                <div class="absolute bottom-7 right-7 w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-md group-hover:translate-x-2 transition-transform">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </button>
+
+            <!-- Acceso a Información Educativa -->
+            <div class="bg-white rounded-3xl p-1 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                <button onclick="navigate('info')" class="w-full p-4 flex items-center gap-4 text-left hover:bg-gray-50 rounded-[28px] transition-colors active:bg-gray-100">
+                    <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center text-xl flex-shrink-0">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-gray-800 text-base">¿Qué es abuso y violación?</h3>
+                        <p class="text-xs text-gray-500 mt-0.5 font-medium">Aprende a identificar señales importantes.</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= VISTA 2: FORMULARIO DE DENUNCIA ================= -->
+        <section id="view-form" class="view-section">
+            <div class="mb-6 flex items-center justify-between">
+                <button onclick="navigate('home')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-500 shadow-sm border border-gray-100 hover:bg-gray-50 active:scale-95 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-100">
+                    <i class="fa-solid fa-lock text-[10px]"></i> Canal Seguro
+                </div>
+            </div>
+            
+            <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">Cuéntanos</h2>
+            <p class="text-sm text-gray-500 mb-8 font-medium">Nadie te juzgará. Estamos aquí para contenerte, apoyarte y protegerte.</p>
+
+            <form id="reportForm" onsubmit="submitReport(event)" class="space-y-8">
+
+                <!-- 1. Nombre -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-900 mb-2">1. ¿Cuál es tu nombre? <span class="text-brand-500">*</span></label>
+                    <p class="text-xs text-gray-500 mb-3">Tu nombre nos ayuda a darte una atención más personalizada.</p>
+                    <input type="text" name="nombre_victima" placeholder="Escribe tu nombre o apodo" class="w-full p-4 rounded-2xl text-base outline-none input-premium font-medium" required>
+                </div>
+                
+                <!-- 2. Tipo de incidente -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-900 mb-4">1. ¿Qué situación viviste?</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="relative cursor-pointer group col-span-1">
+                            <input type="radio" name="tipo" value="Abuso" class="peer sr-only radio-card-input" required>
+                            <div class="radio-card h-full p-4 bg-white border-2 border-gray-100 rounded-3xl flex flex-col items-center text-center gap-3">
+                                <div class="icon-circle w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 text-xl">
+                                    <i class="fa-solid fa-hand-dots"></i>
+                                </div>
+                                <span class="text-sm font-bold text-gray-700">Abuso</span>
+                            </div>
+                        </label>
+
+                        <label class="relative cursor-pointer group col-span-1">
+                            <input type="radio" name="tipo" value="Acoso" class="peer sr-only radio-card-input">
+                            <div class="radio-card h-full p-4 bg-white border-2 border-gray-100 rounded-3xl flex flex-col items-center text-center gap-3">
+                                <div class="icon-circle w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 text-xl">
+                                    <i class="fa-solid fa-eye"></i>
+                                </div>
+                                <span class="text-sm font-bold text-gray-700">Acoso</span>
+                            </div>
+                        </label>
+
+                        <label class="relative cursor-pointer group col-span-1">
+                            <input type="radio" name="tipo" value="Violación" class="peer sr-only radio-card-input">
+                            <div class="radio-card h-full p-4 bg-white border-2 border-gray-100 rounded-3xl flex flex-col items-center text-center gap-3">
+                                <div class="icon-circle w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 text-xl">
+                                    <i class="fa-solid fa-ban"></i>
+                                </div>
+                                <span class="text-sm font-bold text-gray-700">Violación</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Edad -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-900 mb-2">2. ¿Qué edad tienes?</label>
+                    <input type="number" name="edad" placeholder="Ej: 15" class="w-full p-4 rounded-2xl text-base outline-none input-premium font-medium" required>
+                </div>
+
+                <!-- 3. Detalle -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-900 mb-1">3. Detalles (Opcional)</label>
+                    <p class="text-xs text-gray-500 mb-3">Escribe solo lo que sientas cómodo compartir. Todo nos sirve para ayudarte.</p>
+                    <textarea name="descripcion" rows="4" placeholder="Cuéntanos un poco más de lo que pasó..." class="w-full p-4 rounded-3xl text-sm outline-none resize-none input-premium"></textarea>
+                </div>
+
+                <!-- 4. Red de Apoyo -->
+                <div class="bg-brand-50/50 p-5 rounded-3xl border border-brand-100">
+                    <label class="block text-sm font-bold text-gray-900 mb-2">4. Sobre tu familia y personas de confianza:</label>
+                    <p class="text-xs text-gray-500 mb-4">Queremos apoyarte de la mejor forma. ¿Cómo prefieres que manejemos esta información?</p>
+                    <div class="space-y-4">
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="radio" name="apoyo_familiar" value="La usuaria prefiere contarle ella misma a su familia" class="custom-radio mt-0.5" required onchange="toggleFamilyContact(false)">
+                            <span class="text-sm text-gray-700 font-medium group-hover:text-brand-700 transition-colors">Prefiero contarle yo a mi mamá o a un familiar de confianza.</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="radio" name="apoyo_familiar" value="Solicita que el equipo municipal informe a su familia" class="custom-radio mt-0.5" onchange="toggleFamilyContact(true)">
+                            <span class="text-sm text-gray-700 font-medium group-hover:text-brand-700 transition-colors">Prefiero que ustedes (el equipo municipal) se lo cuenten usando lo que escribí aquí.</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="radio" name="apoyo_familiar" value="No desea que se informe a la familia por ahora" class="custom-radio mt-0.5" onchange="toggleFamilyContact(false)">
+                            <span class="text-sm text-gray-700 font-medium group-hover:text-brand-700 transition-colors">Por ahora no quiero o no puedo decirle a mi familia.</span>
+                        </label>
+                    </div>
+
+                    <!-- Datos del familiar (Oculto por defecto) -->
+                    <div id="family-contact-fields" class="mt-4 p-4 bg-white rounded-2xl border border-brand-200 hidden space-y-3 transition-all">
+                        <p class="text-xs text-brand-700 font-bold mb-2">Déjanos los datos de tu familiar para contactarlo:</p>
+                        <input type="text" name="familiar_nombre" placeholder="Nombre de tu mamá o familiar" class="w-full p-3 rounded-xl text-sm outline-none bg-gray-50 border border-gray-100 focus:border-brand-300 focus:bg-white transition-colors">
+                        <!-- Canal para contactar al familiar -->
+                        <p class="text-xs font-bold text-gray-700 pt-1">¿Cómo contactamos a tu familiar?</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="familiar_canal" value="whatsapp" class="sr-only" onchange="toggleFamiliarCanal('whatsapp')">
+                                <div id="fam-canal-whatsapp" class="p-3 rounded-2xl border-2 border-gray-100 bg-gray-50 flex flex-col items-center gap-1.5 text-center transition-all hover:border-green-300">
+                                    <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center text-green-600 text-base"><i class="fa-brands fa-whatsapp"></i></div>
+                                    <span class="text-[11px] font-bold text-gray-600">WhatsApp</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="familiar_canal" value="llamada" class="sr-only" onchange="toggleFamiliarCanal('llamada')">
+                                <div id="fam-canal-llamada" class="p-3 rounded-2xl border-2 border-gray-100 bg-gray-50 flex flex-col items-center gap-1.5 text-center transition-all hover:border-brand-300">
+                                    <div class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 text-base"><i class="fa-solid fa-phone"></i></div>
+                                    <span class="text-[11px] font-bold text-gray-600">Llamada</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="flex items-center px-3 py-3 bg-gray-100 rounded-xl text-sm font-bold text-gray-700 flex-shrink-0">+569</div>
+                            <input type="tel" name="familiar_telefono" placeholder="12345678" maxlength="8" pattern="[0-9]{8}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" class="flex-1 p-3 rounded-xl text-sm outline-none bg-gray-50 border border-gray-100 focus:border-brand-300 focus:bg-white transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Contacto Seguro — WIZARD -->
+                <div id="seccion-contacto" class="bg-white p-5 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-brand-400"></div>
+                    <div class="flex items-start gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-900 mt-0.5">5. ¿Cómo prefieres que te contactemos? (Opcional)</label>
+                            <p class="text-xs text-gray-500 mt-1">Te llamamos o te escribimos por WhatsApp.</p>
+                        </div>
+                    </div>
+
+                    <!-- Wizard: selección de canal (solo WhatsApp y Llamada) -->
+                    <p class="text-xs font-bold text-gray-700 mb-3">¿Por dónde te contactamos?</p>
+                    <div class="grid grid-cols-2 gap-2 mb-4">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="canal_contacto" value="whatsapp" class="sr-only" onchange="toggleCanalContacto('whatsapp')">
+                            <div id="canal-whatsapp" class="canal-btn p-3 rounded-2xl border-2 border-gray-100 bg-gray-50 flex flex-col items-center gap-1.5 text-center transition-all hover:border-green-300">
+                                <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center text-green-600 text-lg">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-gray-600">WhatsApp</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="canal_contacto" value="llamada" class="sr-only" onchange="toggleCanalContacto('llamada')">
+                            <div id="canal-llamada" class="canal-btn p-3 rounded-2xl border-2 border-gray-100 bg-gray-50 flex flex-col items-center gap-1.5 text-center transition-all hover:border-brand-300">
+                                <div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 text-lg">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-gray-600">Llamada</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Campo teléfono (WhatsApp o Llamada) -->
+                    <div id="campo-telefono" class="hidden mb-3">
+                        <p class="text-xs text-gray-500 mb-2 font-medium">Número de teléfono (8 dígitos)</p>
+                        <div class="flex gap-2">
+                            <div class="flex items-center px-4 py-3 bg-gray-100 rounded-2xl text-sm font-bold text-gray-700 flex-shrink-0">
+                                +569
+                            </div>
+                            <input
+                                type="tel"
+                                name="contacto_telefono"
+                                id="input-telefono"
+                                placeholder="12345678"
+                                maxlength="8"
+                                pattern="[0-9]{8}"
+                                class="flex-1 p-4 rounded-2xl text-sm outline-none input-premium"
+                                oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gray-900 text-white font-bold py-5 rounded-[24px] shadow-xl hover:bg-black transition-all active:scale-[0.98] text-base mt-4 flex justify-center items-center gap-2 border border-gray-800">
+                    <i class="fa-solid fa-paper-plane text-sm"></i> Enviar Reporte Seguro
+                </button>
+                <p class="text-center text-[10px] text-gray-400 mt-2 font-medium pb-4">
+                    <i class="fa-solid fa-shield-halved"></i> Tus datos están encriptados
+                </p>
+            </form>
+        </section>
+
+        <!-- ================= VISTA 3: ÉXITO ================= -->
+        <section id="view-success" class="view-section h-[70vh]">
+            <div class="flex flex-col items-center justify-center h-full text-center">
+                <div class="relative mb-8">
+                    <div class="absolute inset-0 bg-green-200 rounded-full blur-xl opacity-50 animate-pulse"></div>
+                    <div class="w-28 h-28 bg-gradient-to-br from-green-400 to-green-500 text-white rounded-[32px] flex items-center justify-center text-5xl relative z-10 shadow-2xl rotate-3">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                </div>
+                
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-3 tracking-tight">¡Te escuchamos!</h2>
+                <p class="text-gray-500 mb-10 text-base leading-relaxed max-w-[280px] mx-auto font-medium">
+                    Tu reporte fue enviado de forma segura.<br>Eres muy valiente por dar este paso. No estás sola.
+                </p>
+                <button onclick="navigate('home')" class="bg-gray-100 text-gray-800 font-bold py-4 px-12 rounded-[24px] hover:bg-gray-200 active:scale-95 transition-all shadow-sm">
+                    Volver al inicio
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= VISTA 4: INFORMACIÓN ================= -->
+        <section id="view-info" class="view-section">
+            <div class="mb-8 flex items-center justify-between">
+                <button onclick="navigate('home')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-gray-500 shadow-sm border border-gray-100 hover:bg-gray-50 active:scale-95 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+            
+            <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight mb-2">Información Vital</h2>
+            <p class="text-gray-500 text-sm mb-8 font-medium">Conocer tus derechos te ayuda a identificar situaciones de riesgo. Recuerda: <strong class="text-brand-600">Nadie tiene derecho a tocarte ni hacerte daño.</strong></p>
+
+            <div class="space-y-5">
+                <!-- Abuso Card -->
+                <div class="bg-white rounded-[32px] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-brand-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-brand-100 flex items-center justify-center text-brand-600 shadow-sm border border-brand-200">
+                                <i class="fa-solid fa-hand-dots text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-gray-900">Abuso Sexual</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4 font-medium">
+                            Es cualquier acto sexual que se realiza sobre tu cuerpo <strong class="text-gray-900">sin tu consentimiento</strong>. Puede incluir tocamientos, manoseos o cualquier contacto físico sexual no deseado.
+                        </p>
+                        <div class="space-y-2.5 bg-gray-50 p-4 rounded-2xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-red-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Tocamientos en partes íntimas sin permiso.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-red-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Forzarte a tocar a otra persona.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-red-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Obligarte a ver material sexual.</span>
+                            </div>
+                            <div class="mt-2 p-3 bg-brand-50 text-brand-800 rounded-xl text-xs font-bold text-center border border-brand-100">
+                                Aunque no haya penetración, igual es abuso.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acoso Card -->
+                <div class="bg-white rounded-[32px] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-amber-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-50 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 shadow-sm border border-amber-200">
+                                <i class="fa-solid fa-eye text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-gray-900">Acoso Sexual</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4 font-medium">
+                            Son conductas, comentarios o insinuaciones sexuales <strong class="text-gray-900">no deseadas</strong> que te incomodan, humillan o asustan. No requiere contacto físico.
+                        </p>
+                        <div class="space-y-2.5 bg-gray-50 p-4 rounded-2xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-amber-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Comentarios sobre tu cuerpo que te incomodan.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-amber-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Envío de fotos o mensajes sexuales no solicitados.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-amber-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Seguirte o vigilarte de forma intimidante.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-xmark text-amber-400 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Proposiciones sexuales repetidas después de decir que no.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Violación Card -->
+                <div class="bg-white rounded-[32px] p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-rose-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-rose-50 rounded-full blur-3xl -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 shadow-sm border border-rose-200">
+                                <i class="fa-solid fa-ban text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-gray-900">Violación</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4 font-medium">
+                            Es cuando a la fuerza, bajo amenazas o engaños, <strong class="text-rose-600">penetran tu cuerpo</strong> sexualmente sin que tú lo desees. Ninguna excusa la justifica.
+                        </p>
+                        <div class="space-y-2.5 bg-gray-50 p-4 rounded-2xl">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Es violencia sin importar quién lo haga: conocidos, pareja o desconocidos.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">También es violación si estás incapacitada por alcohol, drogas o miedo extremo.</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500 mt-1 text-xs flex-shrink-0"></i>
+                                <span class="text-xs text-gray-600 font-medium">Si dijiste que no, o no pudiste decir nada, es violación.</span>
+                            </div>
+                            <div class="mt-2 p-3 bg-rose-100 text-rose-800 rounded-xl text-xs font-bold text-center">
+                                Tu cuerpo es tuyo. Nadie tiene derecho a hacerte daño.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-10"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION (GLASSMORPHISM) ================= -->
+    <nav id="bottom-nav" class="glass-nav fixed bottom-0 w-full z-40" style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);">
+        <div class="max-w-md mx-auto flex justify-between items-end h-16 px-6 relative">
+            
+            <button onclick="navigate('home')" id="nav-btn-home" class="flex flex-col items-center justify-center w-16 h-full text-brand-600 transition-colors">
+                <i class="fa-solid fa-house text-xl mb-1 transition-transform"></i>
+                <span class="text-[10px] font-bold">Inicio</span>
+            </button>
+            
+            <!-- FAB (Floating Action Button) Central -->
+            <div class="relative w-16 h-full flex justify-center">
+                <button onclick="navigate('form')" id="nav-btn-form" class="fab-button absolute -top-6 bg-gradient-to-br from-brand-500 to-brand-700 text-white w-14 h-14 rounded-full flex flex-col items-center justify-center border-4 border-white z-50">
+                    <i class="fa-solid fa-bullhorn text-lg"></i>
+                </button>
+                <span class="absolute bottom-2 text-[10px] font-bold text-gray-400">Denunciar</span>
+            </div>
+            
+            <button onclick="navigate('info')" id="nav-btn-info" class="flex flex-col items-center justify-center w-16 h-full text-gray-400 hover:text-brand-500 transition-colors">
+                <i class="fa-solid fa-book-open text-xl mb-1 transition-transform"></i>
+                <span class="text-[10px] font-bold">Info</span>
+            </button>
+
+        </div>
+    </nav>
+
+    <!-- ================= MODAL PERSONALIZADO ================= -->
+    <div id="custom-modal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[100] hidden items-center justify-center p-5 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[32px] p-6 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <h3 id="modal-title" class="text-xl font-extrabold text-gray-900 mb-2">Mensaje</h3>
+            <p id="modal-text" class="text-sm text-gray-600 mb-6 font-medium leading-relaxed">Detalle del mensaje.</p>
+            <button onclick="closeModal()" class="w-full bg-gray-900 text-white py-3.5 rounded-2xl text-sm font-bold hover:bg-black active:scale-95 transition-all">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // ── API ENDPOINT ─────────────────────────────────────────────────
+        const API_URL = 'https://1fowb5tlw8.execute-api.us-east-1.amazonaws.com/reportes';
+
+        // ESTADO
+        let appState = {
+            reports: [],
+            currentView: 'home'
+        };
+
+        const views = ['home', 'form', 'success', 'info'];
+
+        // NAVEGACIÓN Y ANIMACIONES
+        function navigate(targetView) {
+            const currentEl = document.querySelector('.view-section.active');
+            if (currentEl) {
+                currentEl.classList.remove('active');
+                setTimeout(() => {
+                    currentEl.style.display = 'none';
+                    showNewView(targetView);
+                }, 300);
+            } else {
+                showNewView(targetView);
+            }
+        }
+
+        function showNewView(targetView) {
+            const targetEl = document.getElementById(`view-${targetView}`);
+            targetEl.style.display = 'block';
+            void targetEl.offsetWidth;
+            targetEl.classList.add('active');
+            appState.currentView = targetView;
+            updateBottomNav(targetView);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBottomNav(targetView) {
+            const nav = document.getElementById('bottom-nav');
+            const btnHome = document.getElementById('nav-btn-home');
+            const btnInfo = document.getElementById('nav-btn-info');
+
+            if (targetView === 'success') {
+                nav.style.transform = 'translateY(100%)';
+                setTimeout(() => nav.style.display = 'none', 300);
+            } else {
+                nav.style.display = 'block';
+                setTimeout(() => nav.style.transform = 'translateY(0)', 10);
+            }
+
+            [btnHome, btnInfo].forEach(btn => {
+                btn.classList.remove('text-brand-600');
+                btn.classList.add('text-gray-400');
+                btn.querySelector('i').classList.remove('scale-110');
+            });
+
+            if (targetView === 'home') {
+                btnHome.classList.remove('text-gray-400');
+                btnHome.classList.add('text-brand-600');
+                btnHome.querySelector('i').classList.add('scale-110');
+            } else if (targetView === 'info') {
+                btnInfo.classList.remove('text-gray-400');
+                btnInfo.classList.add('text-brand-600');
+                btnInfo.querySelector('i').classList.add('scale-110');
+            }
+        }
+
+        function quickExit() {
+            window.location.replace("https://www.google.com/search?q=clima+santiago");
+        }
+
+        function toggleFamilyContact(show) {
+            const fields = document.getElementById('family-contact-fields');
+            const contactoSection = document.getElementById('seccion-contacto');
+
+            if (show) {
+                // "Prefiero que ustedes" → mostrar datos familiar, ocultar sección 5
+                fields.classList.remove('hidden');
+                if (contactoSection) contactoSection.classList.add('hidden');
+            } else {
+                // Otras opciones → ocultar datos familiar, mostrar sección 5
+                fields.classList.add('hidden');
+                document.querySelector('input[name="familiar_nombre"]').value = '';
+                document.querySelector('input[name="familiar_telefono"]').value = '';
+                if (contactoSection) contactoSection.classList.remove('hidden');
+            }
+        }
+
+        // ── WIZARD CANAL CONTACTO (solo WhatsApp y Llamada) ─────────────
+        function toggleCanalContacto(canal) {
+            ['whatsapp','llamada'].forEach(c => {
+                const el = document.getElementById(`canal-${c}`);
+                if (el) {
+                    el.classList.remove('border-green-400','border-brand-400','bg-green-50','bg-brand-50');
+                    el.classList.add('border-gray-100','bg-gray-50');
+                }
+            });
+            document.getElementById('campo-telefono').classList.add('hidden');
+
+            if (canal === 'whatsapp') {
+                document.getElementById('canal-whatsapp').classList.remove('border-gray-100','bg-gray-50');
+                document.getElementById('canal-whatsapp').classList.add('border-green-400','bg-green-50');
+                document.getElementById('campo-telefono').classList.remove('hidden');
+                document.getElementById('input-telefono').placeholder = '12345678 (WhatsApp)';
+            } else if (canal === 'llamada') {
+                document.getElementById('canal-llamada').classList.remove('border-gray-100','bg-gray-50');
+                document.getElementById('canal-llamada').classList.add('border-brand-400','bg-brand-50');
+                document.getElementById('campo-telefono').classList.remove('hidden');
+                document.getElementById('input-telefono').placeholder = '12345678 (Llamada)';
+            }
+        }
+
+        // ── WIZARD CANAL FAMILIAR ────────────────────────────────────────
+        function toggleFamiliarCanal(canal) {
+            ['whatsapp','llamada'].forEach(c => {
+                const el = document.getElementById(`fam-canal-${c}`);
+                if (el) {
+                    el.classList.remove('border-green-400','border-brand-400','bg-green-50','bg-brand-50');
+                    el.classList.add('border-gray-100','bg-gray-50');
+                }
+            });
+            if (canal === 'whatsapp') {
+                document.getElementById('fam-canal-whatsapp').classList.remove('border-gray-100','bg-gray-50');
+                document.getElementById('fam-canal-whatsapp').classList.add('border-green-400','bg-green-50');
+            } else if (canal === 'llamada') {
+                document.getElementById('fam-canal-llamada').classList.remove('border-gray-100','bg-gray-50');
+                document.getElementById('fam-canal-llamada').classList.add('border-brand-400','bg-brand-50');
+            }
+        }
+
+        // ── ENVIAR REPORTE → API AWS ─────────────────────────────────────
+        async function submitReport(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+
+            const formData = new FormData(e.target);
+            const canal = formData.get('canal_contacto') || '';
+            const telefono = formData.get('contacto_telefono') || '';
+            const familiarCanal = formData.get('familiar_canal') || '';
+
+            let contacto_medio = 'Anónimo / Sin contacto';
+            if (canal === 'whatsapp' && telefono) contacto_medio = `WhatsApp: +569${telefono}`;
+            else if (canal === 'llamada' && telefono) contacto_medio = `Llamada: +569${telefono}`;
+
+            const payload = {
+                nombre_victima: formData.get('nombre_victima') || 'No indica',
+                tipo: formData.get('tipo'),
+                edad: formData.get('edad'),
+                descripcion: formData.get('descripcion') || 'Sin detalle provisto',
+                apoyo_familiar: formData.get('apoyo_familiar'),
+                familiar_nombre: formData.get('familiar_nombre') || '',
+                familiar_telefono: formData.get('familiar_telefono') || '',
+                familiar_canal: familiarCanal,
+                contacto_nombre: formData.get('nombre_victima') || 'Sin nombre',
+                contacto_medio,
+                canal_preferido: canal || 'No especificado',
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    e.target.reset();
+                    toggleFamilyContact(false);
+                    // Reset wizard
+                    // Reset wizard canal contacto
+                    ['whatsapp','llamada'].forEach(c => {
+                        const el = document.getElementById(`canal-${c}`);
+                        if (el) {
+                            el.classList.remove('border-green-400','border-brand-400','bg-green-50','bg-brand-50');
+                            el.classList.add('border-gray-100','bg-gray-50');
+                        }
+                    });
+                    document.getElementById('campo-telefono').classList.add('hidden');
+                    // Reset wizard canal familiar
+                    ['whatsapp','llamada'].forEach(c => {
+                        const el = document.getElementById(`fam-canal-${c}`);
+                        if (el) {
+                            el.classList.remove('border-green-400','border-brand-400','bg-green-50','bg-brand-50');
+                            el.classList.add('border-gray-100','bg-gray-50');
+                        }
+                    });
+                    navigate('success');
+                } else {
+                    throw new Error('API error');
+                }
+            } catch (err) {
+                showModal("Error al enviar", "Hubo un problema al enviar el reporte. Por favor inténtalo de nuevo.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane text-sm"></i> Enviar Reporte Seguro';
+            }
+        }
+
+        function showModal(title, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-text').innerText = text;
+            const modal = document.getElementById('custom-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-95');
+                document.getElementById('modal-content').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.remove('scale-100');
+            document.getElementById('modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        window.onload = () => {
+            document.querySelectorAll('.view-section').forEach(el => {
+                if (el.id !== 'view-home') el.style.display = 'none';
+            });
+            updateBottomNav('home');
+        };
+    </script>
+</body>
+</html>
